@@ -9,7 +9,7 @@ final class Documents
     {
         return ['protocol_version' => '0.1', 'organization' => [
             'name' => $name, 'domain' => parse_url($origin, PHP_URL_HOST),
-        ], 'auth' => ['issuer' => $origin], 'web' => new \stdClass(), 'apis' => [[
+        ], 'auth' => ['issuer' => $origin . '/poppy'], 'web' => new \stdClass(), 'apis' => [[
             'type' => 'openapi', 'url' => $origin . '/poppy/openapi.json',
             'description' => 'Read published TYPO3 explanations. Guest sessions only; no account access or content changes.',
         ]]];
@@ -17,12 +17,12 @@ final class Documents
 
     public static function oauth(string $origin): array
     {
-        return ['issuer' => $origin, 'poppy_domains' => [parse_url($origin, PHP_URL_HOST)],
+        return ['issuer' => $origin . '/poppy', 'poppy_domains' => [parse_url($origin, PHP_URL_HOST)],
             'token_endpoint' => $origin . '/poppy/token', 'revocation_endpoint' => $origin . '/poppy/revoke',
             'grant_types_supported' => ['urn:ietf:params:oauth:grant-type:jwt-bearer'],
             'token_endpoint_auth_methods_supported' => ['private_key_jwt'],
             'token_endpoint_auth_signing_alg_values_supported' => ['ES256', 'RS256'],
-            'dpop_signing_alg_values_supported' => ['ES256', 'RS256'], 'scopes_supported' => []];
+            'dpop_signing_alg_values_supported' => ['ES256', 'RS256']];
     }
 
     public static function openapi(string $origin, array $topics): array

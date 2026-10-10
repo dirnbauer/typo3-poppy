@@ -1,0 +1,6 @@
+/vendor/
+/var/
+**/node_modules/
+**/.wrangler/
+**/dist/
+.DS_Store

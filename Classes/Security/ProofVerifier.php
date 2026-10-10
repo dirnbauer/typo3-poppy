@@ -73,6 +73,7 @@ final readonly class ProofVerifier
                 || ($claims['htu'] ?? '') !== $url || !is_int($claims['iat'] ?? null)
                 || abs(time() - $claims['iat']) > 60
                 || !is_string($claims['jti'] ?? null) || strlen($claims['jti']) < 16 || strlen($claims['jti']) > 255
+                || ($token === null && array_key_exists('ath', $claims))
                 || ($boundKey !== null && !hash_equals($boundKey, $thumbprint))
                 || ($token !== null && (!is_string($claims['ath'] ?? null)
                     || !hash_equals(self::base64url(hash('sha256', $token, true)), $claims['ath'])))) {

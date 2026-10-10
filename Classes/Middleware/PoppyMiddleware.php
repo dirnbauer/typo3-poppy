@@ -18,7 +18,7 @@ use Webconsulting\Poppy\Security\ClientRegistry;
 final readonly class PoppyMiddleware implements MiddlewareInterface
 {
     private const ROUTES = [
-        '/.well-known/poppy.json' => 'GET', '/.well-known/oauth-authorization-server' => 'GET',
+        '/.well-known/poppy.json' => 'GET', '/.well-known/oauth-authorization-server/poppy' => 'GET',
         '/poppy/openapi.json' => 'GET', '/poppy/token' => 'POST', '/poppy/revoke' => 'POST', '/poppy/knowledge' => 'GET',
     ];
 
@@ -54,13 +54,13 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
             $body = $method === 'POST' ? self::form($request) : [];
             $data = match ($path) {
                 '/.well-known/poppy.json' => Documents::discovery($origin, $config['organizationName'] ?? $site->getIdentifier()),
-                '/.well-known/oauth-authorization-server' => Documents::oauth($origin),
+                '/.well-known/oauth-authorization-server/poppy' => Documents::oauth($origin),
                 '/poppy/openapi.json' => Documents::openapi($origin, array_keys($sources)),
                 '/poppy/token' => $this->sessions->issue($request, $body, $origin, $allowed),
                 '/poppy/revoke' => $this->revoke($body, $origin, $allowed),
                 '/poppy/knowledge' => $this->read($request, $site, $origin, $allowed, $sources),
             };
-            $public = in_array($path, ['/.well-known/poppy.json', '/.well-known/oauth-authorization-server', '/poppy/openapi.json'], true);
+            $public = in_array($path, ['/.well-known/poppy.json', '/.well-known/oauth-authorization-server/poppy', '/poppy/openapi.json'], true);
             $response = new JsonResponse($data, 200, [
                 'Cache-Control' => $public ? 'public, max-age=300' : 'no-store',
                 'X-Content-Type-Options' => 'nosniff',

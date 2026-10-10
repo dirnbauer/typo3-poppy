@@ -1,0 +1,20 @@
+image: php:8.4-cli
+stages: [test]
+php:
+  stage: test
+  before_script:
+    - apt-get update && apt-get install -y git unzip libicu-dev libxml2-dev libzip-dev libonig-dev
+    - docker-php-ext-install intl mbstring zip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist --no-progress
+  script:
+    - Build/Scripts/runTests.sh -s ci -p 8.4
+pi-example:
+  image: node:24
+  stage: test
+  script:
+    - cd Examples/pi-durable
+    - npm ci
+    - npm test
+    - npm run check
+    - npm run build

@@ -1,0 +1,7 @@
+{
+  "name": "typo3-lab-poppy-caller", "main": "src/index.ts", "compatibility_date": "2026-10-10", "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI" },
+  "vars": { "TYPO3_ORIGIN": "https://typo3-lab.webconsulting.at", "CALLER_ORIGIN": "https://your-caller.example", "MODEL": "@cf/moonshotai/kimi-k2.7-code" },
+  "durable_objects": { "bindings": [ { "name": "ASSISTANT", "class_name": "LabAssistant" }, { "name": "IDENTITY", "class_name": "AgentIdentity" } ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LabAssistant", "AgentIdentity"] }]
+}

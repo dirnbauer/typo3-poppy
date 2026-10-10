@@ -66,7 +66,11 @@ final readonly class GuestSessions
             throw new ProtocolError('invalid_token', 401);
         }
         $url = $origin . $request->getUri()->getPath();
-        $this->proofs->dpop($request->getHeaderLine('DPoP'), $request->getMethod(), $url, $token, $state['jkt']);
+        try {
+            $this->proofs->dpop($request->getHeaderLine('DPoP'), $request->getMethod(), $url, $token, $state['jkt']);
+        } catch (ProtocolError) {
+            throw new ProtocolError('invalid_dpop_proof', 401);
+        }
         $this->store->rateLimit('api:' . $state['client'], 120);
         return $state;
     }

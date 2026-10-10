@@ -1,0 +1,20 @@
+{
+  "name": "typo3-poppy-pi-durable-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "build": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "agents": "0.28.0",
+    "@earendil-works/pi-durable": "1.1.0",
+    "@earendil-works/pi-ai": "1.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261010.1",
+    "typescript": "6.0.2",
+    "wrangler": "4.149.0"
+  }
+}
