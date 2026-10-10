@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-10-10
+
+- Run standalone CI without TYPO3 application installer plugins or site scripts.
+
 ## 0.1.0 — 2026-10-10
 
 - Initial TYPO3 14.3 implementation of the Poppy draft 0.1 signed-out knowledge profile.
