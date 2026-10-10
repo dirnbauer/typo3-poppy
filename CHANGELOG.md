@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-10-10
+
+- Add an opt-in interactive browser playground with real discovery, guest sessions, native CMS answers, session renewal and replay checks.
+- Keep the caller identity in private persistent storage; issue short-lived assertions with an HttpOnly visitor cookie and same-origin CSRF protection.
+- Share WebCrypto/DPoP code between the browser playground and Pi Durable transport.
+
 ## 0.1.1 — 2026-10-10
 
 - Run standalone CI without TYPO3 application installer plugins or site scripts.

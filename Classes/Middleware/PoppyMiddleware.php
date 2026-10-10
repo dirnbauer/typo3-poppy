@@ -10,6 +10,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use Webconsulting\Poppy\Content\PublishedKnowledge;
+use Webconsulting\Poppy\Demo\Playground;
 use Webconsulting\Poppy\Protocol\Documents;
 use Webconsulting\Poppy\Protocol\GuestSessions;
 use Webconsulting\Poppy\Protocol\ProtocolError;
@@ -20,9 +21,11 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
     private const ROUTES = [
         '/.well-known/poppy.json' => 'GET', '/.well-known/oauth-authorization-server/poppy' => 'GET',
         '/poppy/openapi.json' => 'GET', '/poppy/token' => 'POST', '/poppy/revoke' => 'POST', '/poppy/knowledge' => 'GET',
+        '/poppy/demo' => 'GET', '/poppy/demo/agent.json' => 'GET', '/poppy/demo/jwks.json' => 'GET',
+        '/poppy/demo/assertions' => 'POST',
     ];
 
-    public function __construct(private GuestSessions $sessions, private PublishedKnowledge $knowledge) {}
+    public function __construct(private GuestSessions $sessions, private PublishedKnowledge $knowledge, private Playground $playground) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -43,6 +46,11 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
             return new JsonResponse(['error' => 'invalid_origin'], 400, ['Cache-Control' => 'no-store']);
         }
         $allowed = $config['allowedClients'] ?? [];
+        if (($config['playground'] ?? false) === true) {
+            $allowed[] = $origin . '/poppy/demo/agent.json';
+        } elseif (str_starts_with($path, '/poppy/demo')) {
+            return $handler->handle($request);
+        }
         $sources = $config['sources'] ?? [];
         try {
             $method = $request->getMethod();
@@ -50,6 +58,9 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
                 return new JsonResponse(['error' => 'method_not_allowed'], 405, [
                     'Allow' => self::ROUTES[$path] === 'GET' ? 'GET, HEAD' : 'POST', 'Cache-Control' => 'no-store',
                 ]);
+            }
+            if (str_starts_with($path, '/poppy/demo')) {
+                return $this->playground->handle($request, $origin);
             }
             $body = $method === 'POST' ? self::form($request) : [];
             $data = match ($path) {
@@ -59,6 +70,7 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
                 '/poppy/token' => $this->sessions->issue($request, $body, $origin, $allowed),
                 '/poppy/revoke' => $this->revoke($body, $origin, $allowed),
                 '/poppy/knowledge' => $this->read($request, $site, $origin, $allowed, $sources),
+                default => throw new ProtocolError('not_found', 404),
             };
             $public = in_array($path, ['/.well-known/poppy.json', '/.well-known/oauth-authorization-server/poppy', '/poppy/openapi.json'], true);
             $response = new JsonResponse($data, 200, [
@@ -82,6 +94,11 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
         }
     }
 
+    /**
+     * @param list<string> $allowed
+     * @param array<string, array<string, string>> $sources
+     * @return array<string, mixed>
+     */
     private function read(ServerRequestInterface $request, Site $site, string $origin, array $allowed, array $sources): array
     {
         $this->sessions->authorize($request, $origin, $allowed);
@@ -92,12 +109,17 @@ final readonly class PoppyMiddleware implements MiddlewareInterface
         return $this->knowledge->read($site, $sources[$topic]);
     }
 
+    /** @param array<string, string> $body
+     * @param list<string> $allowed
+     * @return array<never, never>
+     */
     private function revoke(array $body, string $origin, array $allowed): array
     {
         $this->sessions->revoke($body, $origin, $allowed);
         return [];
     }
 
+    /** @return array<array-key, string> */
     private static function form(ServerRequestInterface $request): array
     {
         if (strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'))[0])) !== 'application/x-www-form-urlencoded') {

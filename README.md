@@ -10,7 +10,7 @@ PHP 8.4+, TYPO3 14.3+, OpenSSL and a shared TYPO3 database are required.
 
 ```sh
 composer config repositories.poppy git git@gitlab.webconsulting.at:extensions/typo3-poppy.git
-composer require webconsulting/typo3-poppy:^0.1
+composer require webconsulting/typo3-poppy:^0.2
 vendor/bin/typo3 extension:setup --extension=poppy
 vendor/bin/typo3 cache:flush
 ```
@@ -104,3 +104,11 @@ ddev exec npx playwright test Tests/E2E/poppy.spec.js
 The lab integration script temporarily registers a generated HTTPS test identity, performs real discovery/session/renewal/content requests, rejects replay and escalation, edits a native content record through DataHandler and restores it. It removes its test allowlist entry and private/public test files on exit. It is DDEV-only and requires the lab's default empty allowlist and trusted mkcert CA.
 
 GPL-2.0-or-later. Poppy is a draft from its upstream authors; this extension is an independent implementation.
+
+## Browser playground
+
+Set `poppy.playground: true` to enable `/poppy/demo`. It reads the actual CMS API with browser-generated DPoP keys, independent signed assertions, a verified guest session and a source URL. Buttons renew the same session and resend a used proof to demonstrate replay rejection. The playground is a protocol test; Pi Durable model inference remains a separate runtime.
+
+This opt-in caller registers its own `/poppy/demo/agent.json` URL in the effective allowed-client list. Its signing key lives in `var/poppy/identity.json` (directory 0700, file 0600), outside the document root. Browser identities expire after one hour. The assertion endpoint requires the visitor's Secure, HttpOnly, SameSite=Strict cookie, the canonical Origin header and a per-visitor CSRF token. Keys and access tokens are never displayed in the request trace. Disable the option to remove the caller and all demo routes.
+
+When the website uses HTTP Basic Auth, exempt only Poppy discovery, token/revocation/knowledge routes and the caller's public metadata/JWKS. Poppy's API uses the Authorization header for DPoP. Keep `/poppy/demo` and `/poppy/demo/assertions` behind the lab login; the TYPO3 Lab Apache configuration demonstrates the exact route exemptions. Ordinary pages retain their existing login.
