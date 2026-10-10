@@ -1,0 +1,15 @@
+{
+    "name": "webconsulting/typo3-poppy",
+    "description": "Personal Agent Protocol (Poppy draft 0.1) for TYPO3: discovery, DPoP guest sessions and a published-content API",
+    "type": "typo3-cms-extension",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": "^8.4",
+        "ext-openssl": "*",
+        "firebase/php-jwt": "^7.2",
+        "typo3/cms-core": "^14.3"
+    },
+    "require-dev": {"phpunit/phpunit": "^13.3"},
+    "autoload": {"psr-4": {"Webconsulting\\Poppy\\": "Classes/"}},
+    "extra": {"typo3/cms": {"extension-key": "poppy", "version": "0.1.0"}}
+}
