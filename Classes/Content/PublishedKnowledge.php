@@ -5,34 +5,51 @@ namespace Webconsulting\Poppy\Content;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use Webconsulting\Poppy\Protocol\ProtocolError;
 
 final readonly class PublishedKnowledge
 {
-    public function __construct(private ConnectionPool $pool) {}
+    public function __construct(private ConnectionPool $pool, private SiteFinder $siteFinder) {}
 
     public function read(Site $site, array $source): array
     {
+        // An administrator can explicitly select another configured site's public knowledge.
+        // The request cannot supply a site identifier, slug or heading.
+        if (!empty($source['site'])) {
+            try {
+                $site = $this->siteFinder->getSiteByIdentifier($source['site']);
+            } catch (SiteNotFoundException) {
+                throw new ProtocolError('not_found', 404);
+            }
+        }
         $pages = $this->pool->getConnectionForTable('pages');
-        $page = $pages->select(['*'], 'pages', ['slug' => $source['slug'], 'sys_language_uid' => 0, 'deleted' => 0])->fetchAssociative();
-        if (!$page) {
+        $candidates = $pages->select(['*'], 'pages', ['slug' => $source['slug'], 'sys_language_uid' => 0, 'deleted' => 0])->fetchAllAssociative();
+        $matches = [];
+        foreach ($candidates as $candidate) {
+            $ancestor = $candidate;
+            $seen = [];
+            while (self::visible($ancestor) && (int)$ancestor['doktype'] === 1 && !isset($seen[$ancestor['uid']]) && count($seen) < 100) {
+                if ((int)$ancestor['uid'] === $site->getRootPageId()) {
+                    $matches[] = $candidate;
+                    break;
+                }
+                // A nested site is a separate publication boundary.
+                if (!empty($ancestor['is_siteroot'])) {
+                    break;
+                }
+                $seen[$ancestor['uid']] = true;
+                $ancestor = $pages->select(['*'], 'pages', ['uid' => (int)$ancestor['pid'], 'deleted' => 0])->fetchAssociative();
+                if (!$ancestor) {
+                    break;
+                }
+            }
+        }
+        if (count($matches) !== 1) {
             throw new ProtocolError('not_found', 404);
         }
-        $ancestor = $page;
-        $seen = [];
-        while (true) {
-            if (!self::visible($ancestor) || isset($seen[$ancestor['uid']]) || (int)$ancestor['doktype'] !== 1) {
-                throw new ProtocolError('not_found', 404);
-            }
-            $seen[$ancestor['uid']] = true;
-            if ((int)$ancestor['uid'] === $site->getRootPageId()) {
-                break;
-            }
-            $ancestor = $pages->select(['*'], 'pages', ['uid' => (int)$ancestor['pid'], 'deleted' => 0])->fetchAssociative();
-            if (!$ancestor || count($seen) > 100) {
-                throw new ProtocolError('not_found', 404);
-            }
-        }
+        $page = $matches[0];
         // Explicitly selected public text records only; never render plugins or read arbitrary tables.
         $rows = $this->pool->getConnectionForTable('tt_content')->select(
             ['*'], 'tt_content', ['pid' => (int)$page['uid'], 'CType' => 'text',

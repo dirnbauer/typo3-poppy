@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-10-11
+
+- Make playground navigation configurable for integration with a site’s field guide.
+
+- Allow an administrator-selected knowledge source to name another configured TYPO3 site, with that site’s canonical URL and publication boundary.
+- Resolve duplicate slugs by their selected site and reject ambiguous or unpublished sources.
+
 ## 0.2.0 — 2026-10-10
 
 - Add an opt-in interactive browser playground with real discovery, guest sessions, native CMS answers, session renewal and replay checks.

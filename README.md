@@ -67,7 +67,7 @@ Create a public page and a normal `text` content element with the configured hea
 }
 ```
 
-Only explicitly configured sources are available. Sources must belong to the enabled root site. Every page ancestor and the selected content must be live, visible, within its publication window and free of frontend access restrictions and x402 gating. The API never renders plugins, reads frontend accounts, or performs writes. This release reads default-language English text; add a separate language-aware profile before using it for other source languages. Keep source headings stable or update the configuration when renaming them.
+Only explicitly configured sources are available. Sources belong to the enabled root site unless an administrator explicitly selects another configured site with the source’s `site` identifier. Every page ancestor and the selected content must be live, visible, within its publication window and free of frontend access restrictions and x402 gating. The API never renders plugins, reads frontend accounts, or performs writes. This release reads default-language English text; add a separate language-aware profile before using it for other source languages. Keep source headings stable or update the configuration when renaming them.
 
 ## Supported profile
 
@@ -112,3 +112,7 @@ Set `poppy.playground: true` to enable `/poppy/demo`. It reads the actual CMS AP
 This opt-in caller registers its own `/poppy/demo/agent.json` URL in the effective allowed-client list. Its signing key lives in `var/poppy/identity.json` (directory 0700, file 0600), outside the document root. Browser identities expire after one hour. The assertion endpoint requires the visitor's Secure, HttpOnly, SameSite=Strict cookie, the canonical Origin header and a per-visitor CSRF token. Keys and access tokens are never displayed in the request trace. Disable the option to remove the caller and all demo routes.
 
 When the website uses HTTP Basic Auth, exempt only Poppy discovery, token/revocation/knowledge routes and the caller's public metadata/JWKS. Poppy's API uses the Authorization header for DPoP. Keep `/poppy/demo` and `/poppy/demo/assertions` behind the lab login; the TYPO3 Lab Apache configuration demonstrates the exact route exemptions. Ordinary pages retain their existing login.
+
+A knowledge source may explicitly set `site: agent-nexus` to select another configured TYPO3 site. Its slug is relative to that site; the returned source URL uses that site’s base. Without `site`, the issuer site remains the publication boundary. All page ancestors and selected text must be publicly published, and ambiguous slugs are rejected.
+
+Configure `poppy.playgroundLinks` (`overview`, `feature`, `pi`, `help`) with local absolute paths to connect the optional playground to your editorial field guide. This does not change protocol endpoints.

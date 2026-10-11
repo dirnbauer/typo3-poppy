@@ -54,7 +54,13 @@ final readonly class Playground
         }
         $template = file_get_contents(GeneralUtility::getFileAbsFileName('EXT:poppy/Resources/Private/Playground.html'));
         if ($template === false) { throw new \RuntimeException('Playground template unavailable.'); }
-        $html = strtr($template, [
+        $config = $request->getAttribute('site')?->getConfiguration()['poppy']['playgroundLinks'] ?? [];
+        $links = [];
+        foreach (['feature' => '/features/poppy/', 'pi' => '/features/poppy/pi-durable/', 'help' => '/resources/poppy-help/', 'overview' => '/'] as $name => $default) {
+            $url = $config[$name] ?? $default;
+            $links['{{' . $name . '}}'] = htmlspecialchars(is_string($url) && str_starts_with($url, '/') && !str_starts_with($url, '//') ? $url : $default, ENT_QUOTES, 'UTF-8');
+        }
+        $html = strtr($template, $links + [
             '{{csrf}}' => htmlspecialchars($state['csrf'], ENT_QUOTES, 'UTF-8'),
             '{{css}}' => PathUtility::getPublicResourceWebPath('EXT:poppy/Resources/Public/Css/playground.css'),
             '{{js}}' => PathUtility::getPublicResourceWebPath('EXT:poppy/Resources/Public/JavaScript/playground.mjs'),
