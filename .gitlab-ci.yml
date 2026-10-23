@@ -1,14 +1,17 @@
-image: php:8.4-cli
 stages: [test]
 php:
+  image: php:${PHP_VERSION}-cli
   stage: test
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.4", "8.5"]
   before_script:
     - apt-get update && apt-get install -y git unzip libicu-dev libxml2-dev libzip-dev libonig-dev
     - docker-php-ext-install -j2 intl mbstring zip
     - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
     - composer install --no-interaction --prefer-dist --no-progress --no-plugins --no-scripts
   script:
-    - Build/Scripts/runTests.sh -s ci -p 8.4
+    - Build/Scripts/runTests.sh -s ci -p "$PHP_VERSION"
 pi-example:
   image: node:24
   stage: test
