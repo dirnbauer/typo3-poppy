@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-10-23
+
+- Update the Pi Durable example to Agents 0.30.1, Pi Durable/Pi AI 1.4.0, TypeScript 7.0.2 and Wrangler 4.152.0.
+- Return tool text through Pi Durable’s `output` result channel.
+- Refresh the dependency lock, including the patched `ip-address` transitive dependency; type checks, transport tests and the Worker dry-run pass.
+
 ## 0.2.1 — 2026-10-11
 
 - Make playground navigation configurable for integration with a site’s field guide.

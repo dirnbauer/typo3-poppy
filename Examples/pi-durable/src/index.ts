@@ -38,7 +38,7 @@ export class LabAssistant extends Agent<Env> {
           const client = new PoppyClient(this.env.TYPO3_ORIGIN, this.env.CALLER_ORIGIN + '/agent.json', state,
             async (next: typeof state) => { await this.ctx.storage.put('poppy', next); });
           const result = await client.knowledge(topic);
-          return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+          return { output: [{ type: 'text', text: JSON.stringify(result) }] };
         },
       };
       this.registry.install({ name: 'typo3-lab', tools: [read], sections: [{ key: 'preamble', tag: false,
