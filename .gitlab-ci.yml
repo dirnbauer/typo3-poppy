@@ -13,9 +13,10 @@ php:
   script:
     - Build/Scripts/runTests.sh -s ci -p "$PHP_VERSION"
 pi-example:
-  image: node:24
+  image: node:26.12.1
   stage: test
   script:
+    - npm install --global npm@12.2.1
     - cd Examples/pi-durable
     - npm ci
     - npm test

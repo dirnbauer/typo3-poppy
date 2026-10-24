@@ -13,6 +13,9 @@ npm run build
 
 `build` is a Wrangler dry-run. It neither deploys nor invokes a model.
 
+The Miniflare override keeps its Undici dependency on the patched 7.30.1 release.
+Remove the override once Wrangler's Miniflare dependency selects a patched 7.x release itself.
+
 To deploy in your own Cloudflare account, set `TYPO3_ORIGIN` and `CALLER_ORIGIN` in `wrangler.jsonc` to actual public HTTPS origins, choose your Workers AI model, then run `npx wrangler deploy`. Register the deployed `https://caller-host/agent.json` in TYPO3's `poppy.allowedClients`. Both its metadata and `/jwks.json` must be publicly readable.
 
 The Worker deliberately publishes only metadata and public keys. Add authenticated application routing that resolves one `ASSISTANT` Durable Object per authenticated user and invokes `ask(prompt, operationId)`. Do not expose the generic Agents route or let the request choose another user's DO name. Use the same `operationId` when retrying a user submission. `ask` returns Pi's durable submission; use PiHarness events/results in your application to display the completed response.

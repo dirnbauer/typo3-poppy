@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — 2026-10-24
+
+- Update Cloudflare Worker types to 5.20261024.1 and refresh the Pi Durable example lock. Pin Miniflare to patched Undici 7.30.1 and run the example on Node 26.12.1 with npm 12.2.1.
+
 ## 0.2.2 — 2026-10-23
 
 - Update the Pi Durable example to Agents 0.30.1, Pi Durable/Pi AI 1.4.0, TypeScript 7.0.2 and Wrangler 4.152.0.
